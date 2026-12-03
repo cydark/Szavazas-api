@@ -19,6 +19,10 @@ public final class InvalidRequestException extends RuntimeException {
         return new InvalidRequestException("Több szavazatot adott le: " + String.join(", ", memberIds));
     }
 
+    public static InvalidRequestException unknownMembers(Collection<String> memberIds) {
+        return new InvalidRequestException("Ismeretlen képviselő: " + String.join(", ", memberIds));
+    }
+
     public static InvalidRequestException votedTimeTaken(Instant votedTime) {
         return new InvalidRequestException("Erre az időpontra már van rögzített szavazás: " + votedTime);
     }

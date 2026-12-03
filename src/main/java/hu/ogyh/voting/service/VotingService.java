@@ -17,6 +17,7 @@ import hu.ogyh.voting.dto.response.SpecialProceduresResponse;
 import hu.ogyh.voting.dto.response.SpecialProceduresResponse.Row;
 import hu.ogyh.voting.exception.InvalidRequestException;
 import hu.ogyh.voting.exception.NotFoundException;
+import hu.ogyh.voting.repository.MemberRepository;
 import hu.ogyh.voting.repository.ParticipationTotals;
 import hu.ogyh.voting.repository.ProcedureResultCount;
 import hu.ogyh.voting.repository.VoteRepository;
@@ -33,6 +34,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -48,12 +51,14 @@ public class VotingService {
 
     private final VotingRepository votingRepository;
     private final VoteRepository voteRepository;
+    private final MemberRepository memberRepository;
     private final VotingProperties votingProperties;
 
     /** 1. Szavazás mentése: hiba esetén semmi nem rögzül. */
     @Transactional
     public SaveVotingResponse save(SaveVotingRequest request) {
         checkVoters(request);
+        checkMembersExist(request);
         if (votingRepository.existsByVotedTime(request.votedTime())) {
             throw InvalidRequestException.votedTimeTaken(request.votedTime());
         }
@@ -154,6 +159,15 @@ public class VotingService {
         }
         if (!multipleVoters.isEmpty()) {
             throw InvalidRequestException.multipleVotes(multipleVoters);
+        }
+    }
+
+    /** Csak a képviselő-törzsadatban szereplő képviselő szavazhat (a {@code fk_vote_member} előtti, érthető hiba). */
+    private void checkMembersExist(SaveVotingRequest request) {
+        Set<String> voters = request.votes().stream().map(VoteRequest::memberId).collect(Collectors.toSet());
+        voters.removeAll(memberRepository.findExistingIds(voters));
+        if (!voters.isEmpty()) {
+            throw InvalidRequestException.unknownMembers(new TreeSet<>(voters));
         }
     }
 

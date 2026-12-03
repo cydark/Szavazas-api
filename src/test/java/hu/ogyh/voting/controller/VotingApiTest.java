@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import hu.ogyh.voting.service.VotingService;
+import hu.ogyh.voting.support.WithPostgres;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
@@ -30,6 +31,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("API: a specifikáció végpontjai, JSON-formái és hibakódjai a teljes alkalmazáson keresztül")
 @SpringBootTest
+@WithPostgres
 @AutoConfigureMockMvc
 @Transactional
 class VotingApiTest {
@@ -123,6 +125,18 @@ class VotingApiTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.title").value("Érvénytelen kérés"))
                     .andExpect(jsonPath("$.detail").value("Több szavazatot adott le: Kepviselo2"));
+        }
+
+        @Test
+        @DisplayName("1. Ismeretlen képviselő: Érvénytelen kérés (400)")
+        void unknownMember() throws Exception {
+            ObjectNode request = template();
+            vote(request, 2).put("kepviselo", "Ismeretlen");
+
+            save(request)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("Érvénytelen kérés"))
+                    .andExpect(jsonPath("$.detail").value("Ismeretlen képviselő: Ismeretlen"));
         }
     }
 
@@ -274,7 +288,7 @@ class VotingApiTest {
         @Test
         @DisplayName("2.4 Váratlan hiba: Belső hiba, belső részletek nélkül")
         void unexpectedErrorHidesInternals() throws Exception {
-            doThrow(new IllegalStateException("belső részlet: jdbc:h2:mem:voting"))
+            doThrow(new IllegalStateException("belső részlet: jdbc:postgresql://localhost:5432/voting"))
                     .when(votingService)
                     .getResult("XX9999");
 

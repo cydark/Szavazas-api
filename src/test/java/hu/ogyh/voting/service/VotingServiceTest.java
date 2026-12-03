@@ -17,6 +17,7 @@ import hu.ogyh.voting.dto.response.ResultResponse;
 import hu.ogyh.voting.dto.response.SpecialProceduresResponse.Row;
 import hu.ogyh.voting.exception.InvalidRequestException;
 import hu.ogyh.voting.repository.VotingRepository;
+import hu.ogyh.voting.support.WithPostgres;
 import hu.ogyh.voting.utils.VotingIdGenerator;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -34,8 +35,9 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-@DisplayName("Service: az üzleti szabályok és határeseteik valódi (beágyazott) adatbázison")
+@DisplayName("Service: az üzleti szabályok és határeseteik valódi (PostgreSQL) adatbázison")
 @DataJpaTest
+@WithPostgres
 @Import(VotingService.class)
 @EnableConfigurationProperties(VotingProperties.class)
 class VotingServiceTest {
@@ -73,6 +75,19 @@ class VotingServiceTest {
             assertThatThrownBy(() -> votingService.save(request))
                     .isInstanceOf(InvalidRequestException.class)
                     .hasMessage("Több szavazatot adott le: K2, K3");
+            assertThat(votingRepository.count()).isZero();
+        }
+
+        @Test
+        @DisplayName(
+                "Ismeretlen képviselő szavazata elutasított kérés, mindegyik ismeretlent felsorolja, és nem ment semmit")
+        void rejectsUnknownMembers() {
+            SaveVotingRequest request =
+                    request(T0, VotingType.PRESENCE, "K1", votes("K1", "Ismeretlen2", "Ismeretlen1"));
+
+            assertThatThrownBy(() -> votingService.save(request))
+                    .isInstanceOf(InvalidRequestException.class)
+                    .hasMessage("Ismeretlen képviselő: Ismeretlen1, Ismeretlen2");
             assertThat(votingRepository.count()).isZero();
         }
 

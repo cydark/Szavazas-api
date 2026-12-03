@@ -16,9 +16,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 RUN groupadd --system app \
-    && useradd --system --gid app --no-create-home app \
-    && mkdir /data \
-    && chown app:app /data
+    && useradd --system --gid app --no-create-home app
 
 # rétegenként, a ritkán változótól a gyakran változóig
 COPY --from=build /workspace/extracted/dependencies/ ./

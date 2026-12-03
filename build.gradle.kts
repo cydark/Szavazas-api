@@ -19,21 +19,24 @@ repositories {
     mavenCentral()
 }
 
-// A Boot 4.1.1 által hozott H2 2.4.240 hibásan értékeli ki a CHECK megkötést, ha a táblát létrehozó
-// kapcsolat már lezárult (pl. a pool lecserélte) – minden mentés "Check constraint invalid" hibát ad.
-// A 2.5.252 javítja; eltávolítható, ha a Boot ennél újabb H2-t hoz.
-extra["h2.version"] = "2.5.252"
-
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    runtimeOnly("com.h2database:h2")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    // a Flyway 10 óta az adatbázis-támogatás külön modul
+    runtimeOnly("org.flywaydb:flyway-database-postgresql")
+    runtimeOnly("org.postgresql:postgresql")
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
 
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
+    // a tesztek valódi PostgreSQL-en futnak (Docker kell hozzá)
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

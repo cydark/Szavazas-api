@@ -1,10 +1,7 @@
 spring:
   datasource:
-    # fájl alapú H2 a /data volume-on, így az adatok újraindítás után megmaradnak
-    url: jdbc:h2:file:/data/voting
-  jpa:
-    hibernate:
-      ddl-auto: update
+    # a compose "postgres" szolgáltatása; a jelszó környezeti változóból jön (SPRING_DATASOURCE_PASSWORD)
+    url: jdbc:postgresql://postgres:5432/voting?reWriteBatchedInserts=true
 
 logging:
   level:

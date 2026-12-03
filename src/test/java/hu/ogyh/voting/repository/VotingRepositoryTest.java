@@ -8,6 +8,7 @@ import hu.ogyh.voting.domain.enums.ProcedureType;
 import hu.ogyh.voting.domain.enums.ResultType;
 import hu.ogyh.voting.domain.enums.VoteType;
 import hu.ogyh.voting.domain.enums.VotingType;
+import hu.ogyh.voting.support.WithPostgres;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.time.Instant;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+@WithPostgres
 @DisplayName("Repository: adatbázis-szintű garanciák")
 class VotingRepositoryTest {
 
@@ -64,7 +66,7 @@ class VotingRepositoryTest {
         Object choice =
                 entityManager.createNativeQuery("select choice from vote").getSingleResult();
 
-        // a H2 a varchar(1) oszlopot natív lekérdezésben Character-ként adja vissza
+        // a natív lekérdezés a varchar(1) oszlop Java-típusát az adatbázis-driver dönti el, ezért szöveggé alakítunk
         assertThat(Arrays.stream(votingRow).map(String::valueOf)).containsExactly("m", "s", "U");
         assertThat(String.valueOf(choice)).isEqualTo("t");
     }
