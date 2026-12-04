@@ -98,7 +98,7 @@ curl 'http://localhost:8080/szavazasok/eredmeny?szavazas=OJ7251'
 
 ## Adatmodell
 
-A sémát a Flyway migrációk hozzák létre (`V1__baseline.sql`, `V2__members_and_groups.sql`), az
+A sémát a Flyway migrációk hozzák létre (`V1`–`V3`), az
 entitásokat a Hibernate induláskor ellenőrzi. A kódolt mezők a feladatleírás egybetűs kódjait tárolják,
 ezeket CHECK megkötés védi.
 
@@ -124,12 +124,14 @@ erDiagram
         bigint group_id FK
         date valid_from "az új frakció első napja"
         date valid_to "kizárólagos, NULL = nyitott"
+        daterange period "generált: [valid_from, valid_to)"
     }
 
     voting {
         bigint id PK "voting_seq"
         varchar public_id UK "6 karakter, uk_voting_public_id"
         timestamp voted_time UK "with time zone, uk_voting_voted_time"
+        date voted_day "generált: a szavazás budapesti napja"
         varchar subject "max. 500"
         varchar type "j, e, m"
         varchar procedure "n, s, k, e"
@@ -153,7 +155,7 @@ erDiagram
 - Képviselő csak a `member` törzsadatban szereplő lehet: ismeretlen képviselő szavazata `400 Érvénytelen
   kérés` (az `fk_vote_member` külső kulcs az utolsó védvonal).
 - Egy képviselő egy napon legfeljebb egy frakció tagja (`ex_group_membership_overlap`, PostgreSQL
-  `EXCLUDE USING gist`). A `valid_to` kizárólagos, ezért a váltás napján az új frakció számít; független
+  `EXCLUDE USING gist` a generált `period` oszlopon; ugyanez az index szolgálja a `period @> voted_day` joinokat). A `valid_to` kizárólagos, ezért a váltás napján az új frakció számít; független
   képviselőnek nincs tagsági sora.
 - Törzsadat: a `db/demo` migráció a helyi és konténeres futtatáshoz felvesz `Kepviselo1`–`Kepviselo10`
   képviselőt és két frakciót (a README példái ezekkel működnek). A tesztek saját törzsadatot kapnak
