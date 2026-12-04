@@ -74,6 +74,17 @@ Minden végpont a `/szavazasok` alatt van.
 | `GET /napi-szavazasok?nap=2023-12-13` | egy (budapesti) nap szavazásai |
 | `GET /kepviselo-reszvetel-atlag?tol=2023-12-01&ig=2023-12-31` | átlagos részvétel |
 | `GET /kulonleges-eljarasok-szama?tol=2023-12-01&ig=2023-12-31` | különleges eljárások száma |
+| `GET /kepviselo-frakcio-elteresek?kepviselo=Kepviselo3&tol=2024-01-01&ig=2024-12-31` | egy képviselő mikor szavazott másként, mint a frakciója többsége |
+| `GET /kepviselok-szavazasai?tol=2024-01-01&ig=2024-12-31[&kepviselo=Kepviselo3]` | képviselőnként hányszor szavazott a frakciója ellen (képviselő nélkül mindenkire) |
+
+A frakcióvektor a frakció tagjainak igen/nem többsége a szavazás (budapesti) napján érvényes tagság szerint. A
+tartózkodás nem számít, a képviselő saját szavazata beleszámít, döntetlen vagy 2-nél kevesebb igen+nem szavazat esetén
+nincs vektor, a jelenléti (`j`) szavazások kimaradnak. Ismeretlen képviselő `404`, fordított időszak `400`.
+
+A lekérdezés-változatok összehasonlításához van egy mérési végpont is
+(`GET /szavazasok/diagnosztika/frakcio-elteres?valtozat=v0|v1|v2|v3&tol=…&ig=…[&kepviselo=…]`), amely alapból
+**ki van kapcsolva**: `VOTING_BENCHMARKENDPOINTS=true` (vagy `voting.benchmark-endpoints=true`) kell hozzá. A `v0` és `v1`
+szándékosan a lassú, korábbi szerkezet, éles forgalomra nem való.
 
 Példa:
 

@@ -11,6 +11,10 @@ public final class NotFoundException extends RuntimeException {
         return new NotFoundException("Nem található szavazás ezzel az azonosítóval: " + publicId);
     }
 
+    public static NotFoundException member(String memberId) {
+        return new NotFoundException("Nem található képviselő ezzel az azonosítóval: " + memberId);
+    }
+
     public static NotFoundException vote(String publicId, String memberId) {
         return new NotFoundException("A(z) " + memberId + " képviselő nem szavazott a(z) " + publicId + " szavazáson");
     }

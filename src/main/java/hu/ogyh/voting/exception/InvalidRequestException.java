@@ -27,6 +27,14 @@ public final class InvalidRequestException extends RuntimeException {
         return new InvalidRequestException("Erre az időpontra már van rögzített szavazás: " + votedTime);
     }
 
+    public static InvalidRequestException unknownVariant(String variant) {
+        return new InvalidRequestException("Ismeretlen változat: " + variant + " (v0, v1, v2 vagy v3)");
+    }
+
+    public static InvalidRequestException memberRequired(String variant) {
+        return new InvalidRequestException("A(z) " + variant + " változathoz kötelező a kepviselo paraméter");
+    }
+
     public static InvalidRequestException reversedPeriod(LocalDate from, LocalDate to) {
         return new InvalidRequestException(
                 "Az időszak vége (ig=" + to + ") nem lehet korábbi a kezdeténél (tol=" + from + ")");
